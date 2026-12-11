@@ -3,13 +3,13 @@
 {% block conteudo %}
 <section class="cartao">
   <h1>Importar alunos (CSV do TOTVS)</h1>
-  <p class="sutil">Colunas: <code>CGM;NOME;TURMA</code> (opcional: <code>UNIDADE</code>). Separador <code>;</code> ou <code>,</code>. Alunos existentes são atualizados.</p>
+  <p class="sutil">Layout do TOTVS: <code>UNIDADE;CGM;NOME;EMAIL;TURMA</code> (com ou sem cabeçalho; separador <code>;</code> ou <code>,</code>). A unidade pode vir por extenso (com ou sem acento) ou como sigla <code>SA</code>, <code>SBC</code>, <code>SCS</code>. Alunos existentes são atualizados.</p>
   <form method="post" action="{{ url_for('admin.importar_alunos') }}" enctype="multipart/form-data" class="form grade-3">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Arquivo CSV <input type="file" name="csv" accept=".csv,.txt" required></label>
-    <label>Unidade destes alunos
+    <label>Unidade (só para linhas sem unidade)
       <select name="unidade_id">
-        <option value="">(não alterar / usar coluna UNIDADE)</option>
+        <option value="">(usar a coluna UNIDADE do arquivo)</option>
         {% for u in unidades %}<option value="{{ u.id }}">{{ u.nome }}</option>{% endfor %}
       </select>
     </label>

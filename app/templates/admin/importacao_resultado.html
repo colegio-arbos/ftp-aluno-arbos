@@ -8,11 +8,19 @@
     <div class="indicador"><span>{{ r.atualizados }}</span>atualizados</div>
     <div class="indicador"><span>{{ r.sem_alteracao }}</span>sem alteração</div>
     <div class="indicador indicador--erro"><span>{{ r.erros|length }}</span>linhas com erro</div>
+    <div class="indicador indicador--aviso"><span>{{ r.avisos|length }}</span>avisos</div>
   </div>
   {% if r.erros %}
   <table class="tabela">
-    <thead><tr><th>Linha</th><th>Problema</th></tr></thead>
+    <thead><tr><th>Linha</th><th>Problema (linha não importada)</th></tr></thead>
     <tbody>{% for linha, motivo in r.erros %}<tr class="linha--erro"><td>{{ linha }}</td><td>{{ motivo }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  {% if r.avisos %}
+  <h2>Avisos (alunos importados, mas confira)</h2>
+  <table class="tabela">
+    <thead><tr><th>Linha</th><th>Aviso</th></tr></thead>
+    <tbody>{% for linha, motivo in r.avisos %}<tr class="linha--aviso"><td>{{ linha }}</td><td>{{ motivo }}</td></tr>{% endfor %}</tbody>
   </table>
   {% endif %}
   <a class="botao" href="{{ url_for('admin.alunos') }}">Voltar para alunos</a>

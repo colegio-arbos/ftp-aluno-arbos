@@ -84,6 +84,7 @@ input, select { font: inherit; padding: .5rem .6rem; border: 1px solid var(--bor
 .indicador span { display: block; font-size: 1.8rem; font-weight: 700; color: var(--texto); }
 .indicador--ok span { color: var(--ok); }
 .indicador--erro span { color: var(--erro); }
+.indicador--aviso span { color: var(--aviso); }
 
 .lista-relatorios { list-style: none; padding: 0; margin: 1rem 0 0; }
 .lista-relatorios li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--borda); }
