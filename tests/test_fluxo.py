@@ -117,13 +117,34 @@ def test_cancelar_lote_descarta_arquivos(client, app):
         assert all(a.status == Arquivo.DESCARTADO for a in lote.arquivos)
 
 
-def test_csv_sem_cabecalho_com_virgula(client, app):
+def test_csv_layout_totvs_com_cabecalho(client, app):
+    login(client, "secretaria@arbos.com.br", admin=True)
+    csv = (
+        "UNIDADE;CGM;NOME;EMAIL;TURMA\n"
+        "SÃO BERNARDO DO CAMPO;2001;Ana Lima;CGM2001@arbos.com.br;2º Ano A\n"
+        "Santo Andre;3001;Bruno Alves;cgm3001@arbos.com.br;Infantil IV\n"
+        "SCS;4001;Carla Dias;CGM9999@arbos.com.br;1º Ano C\n"
+        "Unidade X;1001;Davi Rocha;CGM1001@arbos.com.br;1º Ano A\n"
+    )
+    r = client.post("/admin/alunos/importar", data=csv_alunos(csv), content_type="multipart/form-data")
+    pagina = r.get_data(as_text=True)
+    assert "unidade desconhecida &#39;Unidade X&#39;" in pagina
+    assert "CGM 4001: e-mail" in pagina  # aviso: e-mail não bate com o CGM
+    with app.app_context():
+        assert db.session.get(Aluno, "2001").unidade.slug == "sao-bernardo-do-campo"
+        assert db.session.get(Aluno, "3001").unidade.slug == "santo-andre"
+        assert db.session.get(Aluno, "4001").unidade.slug == "sao-caetano-do-sul"  # importado mesmo com aviso
+        assert db.session.get(Aluno, "1001") is None  # unidade desconhecida não importa
+
+
+def test_csv_sem_cabecalho_layout_totvs(client, app):
     login(client, "secretaria@arbos.com.br", admin=True)
     client.post(
         "/admin/alunos/importar",
-        data={**csv_alunos("2001,Ana Lima,2º Ano A\n"), "unidade_id": "2"},
+        data=csv_alunos("SBC,2001,Ana Lima,CGM2001@arbos.com.br,2º Ano A\n"),
         content_type="multipart/form-data",
     )
     with app.app_context():
         aluno = db.session.get(Aluno, "2001")
-        assert aluno.turma == "2º Ano A" and aluno.unidade.slug == "sao-bernardo-do-campo"
+        assert aluno.nome == "Ana Lima" and aluno.turma == "2º Ano A"
+        assert aluno.unidade.slug == "sao-bernardo-do-campo"

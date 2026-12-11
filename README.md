@@ -41,7 +41,7 @@ O nome de cada PDF é o CGM do aluno. No storage ele fica em
 ### Fluxo da secretaria
 
 1. **Cadastros**: criar os períodos e tipos de relatório (uma vez por período).
-2. **Alunos**: importar o CSV do TOTVS (`CGM;NOME;TURMA`, opcional `UNIDADE`). Alunos existentes são atualizados.
+2. **Alunos**: importar o CSV do TOTVS (`UNIDADE;CGM;NOME;EMAIL;TURMA`). Alunos existentes são atualizados. Linhas com unidade desconhecida são recusadas; e-mail que não corresponde ao CGM gera aviso.
 3. **Enviar relatórios**: escolher Unidade + Período + Tipo e arrastar os PDFs ou um ZIP.
 4. **Prévia**: o sistema mostra o que foi aceito e o que foi recusado (CGM inválido, CGM não cadastrado, arquivo que não é PDF, CGM repetido) e avisa quando um relatório **substituirá** outro já publicado ou quando a unidade do aluno no cadastro é diferente.
 5. **Publicar**: só agora os pais passam a ver. Se preferir, **Cancelar** descarta tudo.

@@ -1,4 +1,7 @@
-"""Importação do CSV de alunos exportado do TOTVS (CGM, nome, turma)."""
+"""Importação do CSV de alunos exportado do TOTVS.
+
+Layout padrão: UNIDADE; CGM; NOME; EMAIL; TURMA
+"""
 
 import csv
 import io
@@ -6,9 +9,21 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
+from flask import current_app
+
 from ..models import Aluno, Unidade, agora, db
 
 CGM_RE = re.compile(r"^[1-4]\d{0,14}$")
+
+# Ordem usada quando o arquivo vem sem cabeçalho (layout do TOTVS)
+ORDEM_SEM_CABECALHO = {"unidade": 0, "cgm": 1, "nome": 2, "email": 3, "turma": 4}
+
+# Siglas aceitas na coluna UNIDADE, além do nome completo
+SIGLAS_UNIDADE = {
+    "sa": "santo-andre",
+    "sbc": "sao-bernardo-do-campo",
+    "scs": "sao-caetano-do-sul",
+}
 
 
 def normalizar(texto: str) -> str:
@@ -28,6 +43,8 @@ class ResultadoImportacao:
     atualizados: int = 0
     sem_alteracao: int = 0
     erros: list[tuple[int, str]] = field(default_factory=list)
+    # Linhas importadas, mas que merecem atenção (ex.: e-mail diferente do CGM)
+    avisos: list[tuple[int, str]] = field(default_factory=list)
 
 
 def _decodificar(conteudo: bytes) -> str:
@@ -52,6 +69,7 @@ COLUNAS = {
     "nome": {"nome", "nome aluno", "aluno", "nome do aluno"},
     "turma": {"turma", "classe", "serie", "nome turma"},
     "unidade": {"unidade", "filial", "coligada", "nome filial"},
+    "email": {"email", "e-mail", "email aluno", "e-mail aluno"},
 }
 
 
@@ -67,12 +85,32 @@ def _mapear_cabecalho(linha: list[str]) -> dict[str, int] | None:
     return None
 
 
-def importar_csv(conteudo: bytes, unidade_padrao: Unidade | None = None) -> ResultadoImportacao:
-    """Insere/atualiza alunos a partir do CSV.
+def _indice_unidades() -> dict[str, Unidade]:
+    """Aceita o nome completo (com ou sem acento), o slug ou a sigla."""
+    indice: dict[str, Unidade] = {}
+    por_slug = {}
+    for u in db.session.scalars(db.select(Unidade)):
+        indice[normalizar(u.nome)] = u
+        indice[u.slug] = u
+        indice[normalizar(u.slug.replace("-", " "))] = u
+        por_slug[u.slug] = u
+    for sigla, slug in SIGLAS_UNIDADE.items():
+        if slug in por_slug:
+            indice[sigla] = por_slug[slug]
+    return indice
 
-    Aceita cabeçalho (CGM;NOME;TURMA[;UNIDADE]) em qualquer ordem, ou um arquivo
-    sem cabeçalho na ordem CGM, nome, turma. Separador ; , ou TAB.
+
+def importar_csv(conteudo: bytes, unidade_padrao: Unidade | None = None) -> ResultadoImportacao:
+    """Insere/atualiza alunos a partir do CSV do TOTVS.
+
+    Com cabeçalho, as colunas podem estar em qualquer ordem. Sem cabeçalho,
+    a ordem é UNIDADE, CGM, NOME, EMAIL, TURMA. Separador ; , ou TAB.
+    `unidade_padrao` só é usada quando a linha não informa unidade.
     """
+    # Import aqui para evitar import circular (auth -> services)
+    from ..auth import cgm_do_email
+
+    dominio = current_app.config["EMAIL_DOMAIN"]
     texto = _decodificar(conteudo)
     leitor = csv.reader(io.StringIO(texto), delimiter=_detectar_delimitador(texto))
     linhas = list(leitor)
@@ -84,10 +122,10 @@ def importar_csv(conteudo: bytes, unidade_padrao: Unidade | None = None) -> Resu
     mapa = _mapear_cabecalho(linhas[0])
     inicio = 1
     if mapa is None:
-        mapa = {"cgm": 0, "nome": 1, "turma": 2}
+        mapa = ORDEM_SEM_CABECALHO
         inicio = 0
 
-    unidades = {normalizar(u.nome): u for u in db.session.scalars(db.select(Unidade))}
+    unidades = _indice_unidades()
     vistos: set[str] = set()
 
     for numero, linha in enumerate(linhas[inicio:], start=inicio + 1):
@@ -110,12 +148,25 @@ def importar_csv(conteudo: bytes, unidade_padrao: Unidade | None = None) -> Resu
         if cgm in vistos:
             resultado.erros.append((numero, f"CGM {cgm} repetido no arquivo"))
             continue
-        vistos.add(cgm)
 
-        unidade = unidade_padrao
         nome_unidade = col("unidade")
         if nome_unidade:
-            unidade = unidades.get(normalizar(nome_unidade), unidade_padrao)
+            unidade = unidades.get(normalizar(nome_unidade))
+            if unidade is None:
+                resultado.erros.append((numero, f"CGM {cgm}: unidade desconhecida '{nome_unidade}'"))
+                continue
+        else:
+            unidade = unidade_padrao
+
+        # O login usa o e-mail para descobrir o CGM. Se o e-mail do TOTVS não
+        # bater com o CGM, o responsável não verá os relatórios deste aluno.
+        email = col("email")
+        if email and cgm_do_email(email, dominio) != cgm:
+            resultado.avisos.append(
+                (numero, f"CGM {cgm}: e-mail '{email}' não corresponde a CGM{cgm}@{dominio}. "
+                         "O responsável não verá os relatórios até o e-mail ser corrigido.")
+            )
+        vistos.add(cgm)
 
         aluno = db.session.get(Aluno, cgm)
         if aluno is None:
