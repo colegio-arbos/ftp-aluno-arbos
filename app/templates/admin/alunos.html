@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Alunos{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Importar alunos (CSV do TOTVS)</h1>
+  <p class="sutil">Colunas: <code>CGM;NOME;TURMA</code> (opcional: <code>UNIDADE</code>). Separador <code>;</code> ou <code>,</code>. Alunos existentes são atualizados.</p>
+  <form method="post" action="{{ url_for('admin.importar_alunos') }}" enctype="multipart/form-data" class="form grade-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Arquivo CSV <input type="file" name="csv" accept=".csv,.txt" required></label>
+    <label>Unidade destes alunos
+      <select name="unidade_id">
+        <option value="">(não alterar / usar coluna UNIDADE)</option>
+        {% for u in unidades %}<option value="{{ u.id }}">{{ u.nome }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="alinhar-base"><button class="botao">Importar</button></div>
+  </form>
+</section>
+
+<section class="cartao">
+  <div class="cartao__cabecalho">
+    <h1>Alunos</h1>
+    <form method="get" class="busca">
+      <input name="q" value="{{ busca }}" placeholder="CGM, nome ou turma">
+      <button class="botao botao--leve">Buscar</button>
+    </form>
+  </div>
+  <table class="tabela">
+    <thead><tr><th>CGM</th><th>Nome</th><th>Turma</th><th>Unidade</th><th>E-mail de acesso</th></tr></thead>
+    <tbody>
+    {% for a in alunos %}
+      <tr class="{{ 'linha--inativa' if not a.ativo }}">
+        <td><a href="{{ url_for('admin.ver_aluno', cgm=a.cgm) }}">{{ a.cgm }}</a></td>
+        <td>{{ a.nome }}</td>
+        <td>{{ a.turma or '' }}</td>
+        <td>{{ a.unidade.nome if a.unidade else '' }}</td>
+        <td class="sutil">CGM{{ a.cgm }}@{{ config.EMAIL_DOMAIN }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="vazio">Nenhum aluno encontrado.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if alunos|length == 200 %}<p class="sutil">Mostrando os 200 primeiros. Use a busca.</p>{% endif %}
+</section>
+{% endblock %}

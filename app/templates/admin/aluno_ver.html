@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}{{ aluno.nome }}{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>{{ aluno.nome }}</h1>
+  <p class="sutil">CGM {{ aluno.cgm }} · {{ aluno.turma or 'sem turma' }} · {{ aluno.unidade.nome if aluno.unidade else 'unidade não informada' }}
+    · acesso: CGM{{ aluno.cgm }}@{{ config.EMAIL_DOMAIN }}{% if not aluno.ativo %} · <strong>INATIVO</strong>{% endif %}</p>
+
+  <h2>Relatórios</h2>
+  <table class="tabela">
+    <thead><tr><th>Tipo</th><th>Período</th><th>Unidade</th><th>Situação</th><th>Lote</th><th></th></tr></thead>
+    <tbody>
+    {% for a in arquivos %}
+      <tr>
+        <td>{{ a.tipo.nome }}</td>
+        <td>{{ a.periodo.descricao }}</td>
+        <td>{{ a.unidade.nome }}</td>
+        <td><span class="selo selo--{{ a.status }}">{{ a.status }}</span></td>
+        <td><a href="{{ url_for('admin.ver_lote', lote_id=a.lote_id) }}">#{{ a.lote_id }}</a></td>
+        <td class="acoes">
+          <a href="{{ url_for('admin.baixar_arquivo', arquivo_id=a.id) }}">ver PDF</a>
+          {% if a.status == 'publicado' %}
+          <form method="post" action="{{ url_for('admin.remover_arquivo', arquivo_id=a.id) }}" data-confirmar="Remover este relatório da área do responsável?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="link-perigo">remover</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="vazio">Nenhum relatório.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Últimos acessos</h2>
+  <table class="tabela">
+    <thead><tr><th>Data (UTC)</th><th>Ação</th><th>Usuário</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for l in acessos %}
+      <tr><td>{{ l.data_hora.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ l.acao }}</td><td>{{ l.usuario }}</td><td>{{ l.ip or '' }}</td></tr>
+    {% else %}
+      <tr><td colspan="4" class="vazio">Nenhum acesso registrado.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

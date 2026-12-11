@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<div class="indicadores">
+  <div class="indicador"><span>{{ totais.alunos }}</span>alunos ativos</div>
+  <div class="indicador"><span>{{ totais.publicados }}</span>relatórios publicados</div>
+  <div class="indicador"><span>{{ totais.rascunhos }}</span>lotes aguardando publicação</div>
+</div>
+
+<section class="cartao">
+  <div class="cartao__cabecalho">
+    <h1>Envios recentes</h1>
+    <a class="botao" href="{{ url_for('admin.novo_lote') }}">+ Enviar relatórios</a>
+  </div>
+  {% if lotes %}
+  <table class="tabela">
+    <thead><tr><th>#</th><th>Unidade</th><th>Período</th><th>Tipo</th><th>Arquivos</th><th>Situação</th><th>Enviado em</th><th></th></tr></thead>
+    <tbody>
+    {% for l in lotes %}
+      <tr>
+        <td>{{ l.id }}</td>
+        <td>{{ l.unidade.nome }}</td>
+        <td>{{ l.periodo.descricao }}</td>
+        <td>{{ l.tipo.nome }}</td>
+        <td>{{ contagem.get(l.id, 0) }}</td>
+        <td><span class="selo selo--{{ l.status }}">{{ l.status }}</span></td>
+        <td>{{ l.criado_em.strftime('%d/%m/%Y %H:%M') }} UTC</td>
+        <td><a href="{{ url_for('admin.ver_lote', lote_id=l.id) }}">abrir</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="vazio">Nenhum envio ainda. Comece cadastrando períodos e tipos em <a href="{{ url_for('admin.cadastros') }}">Cadastros</a> e importando os alunos.</p>
+  {% endif %}
+</section>
+{% endblock %}

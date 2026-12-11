@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Meus relatórios{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Relatórios de {{ aluno.nome if aluno else 'CGM ' ~ cgm }}</h1>
+  {% if aluno %}<p class="sutil">CGM {{ aluno.cgm }}{% if aluno.turma %} · {{ aluno.turma }}{% endif %}{% if aluno.unidade %} · {{ aluno.unidade.nome }}{% endif %}</p>{% endif %}
+
+  {% if arquivos %}
+  <ul class="lista-relatorios">
+    {% for arq in arquivos %}
+    <li>
+      <div>
+        <strong>{{ arq.tipo.nome }}</strong>
+        <span class="sutil">{{ arq.periodo.nome }} / {{ arq.periodo.ano }} · {{ arq.unidade.nome }}</span>
+      </div>
+      <a class="botao" href="{{ url_for('main.baixar', arquivo_id=arq.id) }}">Baixar PDF</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="vazio">Ainda não há relatórios disponíveis.</p>
+  {% endif %}
+</section>
+{% endblock %}

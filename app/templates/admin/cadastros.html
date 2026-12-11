@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titulo %}Cadastros{% endblock %}
+{% macro alternar(tipo, item) %}
+<form method="post" action="{{ url_for('admin.alternar_ativo', tipo=tipo, item_id=item.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="link">{{ 'desativar' if item.ativo else 'ativar' }}</button>
+</form>
+{% endmacro %}
+{% block conteudo %}
+<div class="grade-2">
+  <section class="cartao">
+    <h1>Períodos</h1>
+    <form method="post" action="{{ url_for('admin.criar_periodo') }}" class="form grade-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Nome <input name="nome" placeholder="1º Trimestre" required></label>
+      <label>Ano <input name="ano" type="number" min="2020" max="2100" required></label>
+      <label>Ordem <input name="ordem" type="number" min="0" value="1"></label>
+      <button class="botao">Adicionar período</button>
+    </form>
+    <table class="tabela">
+      <thead><tr><th>Período</th><th>Ordem</th><th>Situação</th><th></th></tr></thead>
+      <tbody>
+      {% for p in periodos %}
+        <tr class="{{ 'linha--inativa' if not p.ativo }}"><td>{{ p.descricao }}</td><td>{{ p.ordem }}</td><td>{{ 'ativo' if p.ativo else 'inativo' }}</td><td>{{ alternar('periodo', p) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="cartao">
+    <h1>Tipos de relatório</h1>
+    <form method="post" action="{{ url_for('admin.criar_tipo') }}" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Nome <input name="nome" placeholder="Relatório descritivo" required></label>
+      <button class="botao">Adicionar tipo</button>
+    </form>
+    <table class="tabela">
+      <thead><tr><th>Tipo</th><th>Situação</th><th></th></tr></thead>
+      <tbody>
+      {% for t in tipos %}
+        <tr class="{{ 'linha--inativa' if not t.ativo }}"><td>{{ t.nome }}</td><td>{{ 'ativo' if t.ativo else 'inativo' }}</td><td>{{ alternar('tipo', t) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h1>Unidades</h1>
+    <table class="tabela">
+      <tbody>
+      {% for u in unidades %}
+        <tr class="{{ 'linha--inativa' if not u.ativo }}"><td>{{ u.nome }}</td><td>{{ 'ativa' if u.ativo else 'inativa' }}</td><td>{{ alternar('unidade', u) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

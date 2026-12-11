@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Enviar relatórios{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Enviar relatórios</h1>
+  <p class="sutil">Os arquivos devem ter o nome igual ao CGM do aluno (ex.: <code>123.pdf</code>). Você pode enviar vários PDFs ou um ZIP com todos eles. Nada fica visível para os pais até você <strong>publicar</strong>.</p>
+
+  {% if not (unidades and periodos and tipos) %}
+    <div class="alerta alerta--erro">Cadastre ao menos um período e um tipo de relatório em <a href="{{ url_for('admin.cadastros') }}">Cadastros</a>.</div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="form" id="form-lote">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grade-3">
+      <label>Unidade
+        <select name="unidade_id" required>
+          <option value="">Selecione…</option>
+          {% for u in unidades %}<option value="{{ u.id }}">{{ u.nome }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Período
+        <select name="periodo_id" required>
+          <option value="">Selecione…</option>
+          {% for p in periodos %}<option value="{{ p.id }}">{{ p.descricao }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Tipo de relatório
+        <select name="tipo_id" required>
+          <option value="">Selecione…</option>
+          {% for t in tipos %}<option value="{{ t.id }}">{{ t.nome }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <label class="soltar" id="area-soltar">
+      <input type="file" name="arquivos" id="campo-arquivos" accept=".pdf,.zip" multiple required>
+      <span id="texto-soltar">Arraste os PDFs/ZIP aqui ou clique para escolher</span>
+    </label>
+
+    <div class="progresso oculto" id="progresso"><div class="progresso__barra" id="progresso-barra"></div></div>
+    <button class="botao botao--grande" id="botao-enviar">Enviar e conferir</button>
+  </form>
+</section>
+{% endblock %}

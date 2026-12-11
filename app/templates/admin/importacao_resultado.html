@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Importação{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Resultado da importação</h1>
+  <div class="indicadores">
+    <div class="indicador indicador--ok"><span>{{ r.novos }}</span>novos</div>
+    <div class="indicador"><span>{{ r.atualizados }}</span>atualizados</div>
+    <div class="indicador"><span>{{ r.sem_alteracao }}</span>sem alteração</div>
+    <div class="indicador indicador--erro"><span>{{ r.erros|length }}</span>linhas com erro</div>
+  </div>
+  {% if r.erros %}
+  <table class="tabela">
+    <thead><tr><th>Linha</th><th>Problema</th></tr></thead>
+    <tbody>{% for linha, motivo in r.erros %}<tr class="linha--erro"><td>{{ linha }}</td><td>{{ motivo }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  <a class="botao" href="{{ url_for('admin.alunos') }}">Voltar para alunos</a>
+</section>
+{% endblock %}

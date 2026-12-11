@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Sem acesso{% endblock %}
+{% block conteudo %}
+<section class="cartao cartao--centro">
+  <h1>Conta sem acesso</h1>
+  <p>A conta <strong>{{ email }}</strong> não é uma conta de aluno.</p>
+  <p>Use o e-mail do aluno no formato <strong>CGM&lt;número&gt;@arbos.com.br</strong>.</p>
+  <a class="botao" href="{{ url_for('auth.logout') }}">Entrar com outra conta</a>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Relatórios{% endblock %} · FTP Aluno Arbos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo__marca">FTP Aluno <strong>Arbos</strong></div>
+    {% if usuario %}
+    <nav class="topo__menu">
+      {% if usuario.is_admin %}
+        <a href="{{ url_for('admin.painel') }}">Painel</a>
+        <a href="{{ url_for('admin.novo_lote') }}">Enviar relatórios</a>
+        <a href="{{ url_for('admin.alunos') }}">Alunos</a>
+        <a href="{{ url_for('admin.cadastros') }}">Cadastros</a>
+      {% endif %}
+      <span class="topo__usuario">{{ usuario.email }}</span>
+      <a class="botao botao--leve" href="{{ url_for('auth.logout') }}">Sair</a>
+    </nav>
+    {% endif %}
+  </header>
+
+  <main class="conteudo">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, msg in mensagens %}
+        <div class="alerta alerta--{{ categoria }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">Colégio Arbos · Os relatórios são confidenciais e de uso exclusivo do responsável.</footer>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

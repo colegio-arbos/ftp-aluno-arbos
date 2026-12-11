@@ -1,0 +1,9 @@
+Flask==3.1.*
+Flask-SQLAlchemy==3.1.*
+Flask-WTF==1.2.*
+SQLAlchemy==2.0.*
+msal==1.31.*
+azure-identity==1.19.*
+azure-storage-blob==12.24.*
+pyodbc==5.2.*
+gunicorn==23.*

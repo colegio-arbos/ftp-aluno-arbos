@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block conteudo %}
+<section class="cartao cartao--centro">
+  <h1>Relatórios dos alunos</h1>
+  <p>Entre com a conta Microsoft do aluno<br>(exemplo: <strong>CGM123@arbos.com.br</strong>).</p>
+  <a class="botao botao--grande" href="{{ url_for('auth.login_microsoft') }}">Entrar com Microsoft</a>
+
+  {% if dev_login %}
+  <hr>
+  <form method="post" action="{{ url_for('auth.login_dev') }}" class="form form--dev">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="aviso">Login de DESENVOLVIMENTO (não aparece no Azure)</p>
+    <label>E-mail <input name="email" value="CGM123@arbos.com.br" required></label>
+    <label class="check"><input type="checkbox" name="admin" value="1"> Entrar como secretaria</label>
+    <button class="botao botao--leve">Entrar (dev)</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}
